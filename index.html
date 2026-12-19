@@ -140,12 +140,13 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 </section>
 <section class="minute" id="minute" hidden aria-label="Минутқа оқу">
  <div class="mtop">
-  <div class="mwho"><label for="mName">Оқушының аты</label><div class="mrowb"><input id="mName" maxlength="24" placeholder="Мысалы: Айгүл" autocomplete="off"><button class="mbtn go" id="mStart">▶ Бастау</button><button class="mbtn" id="mReset" title="Қайта">↺</button></div></div>
-  <div class="mtimer" id="mTimer"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="tr0"/><circle cx="60" cy="60" r="52" class="tr1" id="mRing"/></svg><b id="mTime">01:00</b></div>
+  <div class="mwho"><div class="mcardn" id="mCardN"><span class="mav">👦</span><span><small>Оқып жатыр</small><b id="mNameShow"></b></span></div><label for="mName">Оқушының аты-жөні</label><div class="mrowb"><input id="mName" maxlength="24" placeholder="Мысалы: Айгүл" autocomplete="off"><button class="mbtn go" id="mStart">▶ Бастау</button><button class="mbtn" id="mReset" title="Қайта">↺</button></div></div>
+  <div class="mtimer" id="mTimer"><svg viewBox="0 0 120 120"><defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs><circle cx="60" cy="60" r="52" class="tr0"/><circle cx="60" cy="60" r="52" class="tr1" id="mRing"/></svg><b id="mTime">01:00</b></div>
   <div class="mcount"><span>Оқылған сөздер</span><b><i id="mNum">0</i> / 100</b><div class="mbar"><i id="mBar"></i></div><button class="mbtn small" id="mListBtn">📋 Сынып нәтижелері</button></div>
  </div>
- <div class="mgrid" id="mGrid"></div>
- <div class="mpages" id="mPages"></div>
+ <div class="mbub" id="mBub">Жарайсың! 🌟</div>
+ <div class="mview" id="mView"><div class="mgrid" id="mGrid"></div></div>
+ <div class="mside"><div class="mvbar"><i id="mVBar"></i></div></div>
  <div class="mhint" id="mHint">«▶ Бастау» батырмасын бас. Оқушы сөзді оқыған сайын сол сөзді бас.</div>
 </section>
 <div class="mov" id="mRes" hidden><div class="mcard"><div class="mstars" id="mStars"></div><div class="mname" id="mResName"></div><div class="mbig"><b id="mResNum">0</b> сөз</div><div class="mmsg" id="mMsg"></div><div class="mrowb c"><button class="mbtn go" id="mAgain">▶ Келесі оқушы</button><button class="mbtn" id="mShowList">📋 Нәтижелер</button></div></div></div>
@@ -700,6 +701,55 @@ body.fit .minute{flex:1;min-height:0}
 }
 @media(max-height:700px){.mhint{display:none}.minute{gap:8px;padding-top:10px}}
 @media(max-width:899px){.mgrid{grid-template-rows:none;grid-auto-rows:64px}.mtop{grid-template-columns:1fr;padding:0}.mcount{justify-self:stretch;text-align:center}.mgrid{grid-template-columns:repeat(3,minmax(0,1fr));padding:0}.mtimer{justify-self:center}}
+</style>
+<style>
+.mview{flex:1;min-height:0;overflow:hidden;margin:0 15%;position:relative;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+.mview .mgrid{padding:6px 4px 0;grid-template-rows:none;grid-auto-rows:var(--rh,90px);transition:transform .7s cubic-bezier(.3,1.2,.5,1)}
+.mview .mw{font-size:clamp(22px,4.2vh,44px)}
+.mside{position:absolute;right:calc(15% - 34px);top:clamp(150px,22vh,230px);bottom:30px;width:14px}
+.mvbar{height:100%;border-radius:99px;background:#ffffffb0;overflow:hidden;display:flex;align-items:flex-end}
+.mvbar i{display:block;width:100%;height:0;background:linear-gradient(0deg,#22c06b,#ffc21a);transition:height .3s}
+.mcardn{display:none;align-items:center;gap:14px;background:#fffffff2;border-radius:22px;padding:10px 20px;box-shadow:0 6px 18px rgba(75,42,168,.18);border:3px solid #c9b6ff}
+.mcardn .mav{width:58px;height:58px;border-radius:50%;background:#efe6ff;display:grid;place-items:center;font-size:34px}
+.mcardn small{display:block;font-weight:800;color:#8b5cf6;font-size:15px}
+.mcardn b{font-size:clamp(24px,3.6vh,36px);color:#2b2117}
+.minute.run .mcardn{display:flex}
+.minute.run .mwho label,.minute.run #mName{display:none}
+.minute.run .mwho .mrowb{margin-top:10px}
+#mStart{background:#e8423b;box-shadow:0 4px 0 #a52a25;font-size:22px;padding:10px 26px}
+</style>
+<style>
+/* --- минутқа оқу: жаңа безендіру --- */
+.mtop{background:rgba(255,255,255,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:2px solid rgba(255,255,255,.9);border-radius:30px;margin:0 9%;padding:14px 24px;box-shadow:0 10px 30px rgba(31,79,138,.15)}
+.mcount{background:linear-gradient(135deg,#fff,#f0fff5);border:3px solid #bfeccc}
+.mcount b{background:linear-gradient(90deg,#16a34a,#22c55e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mcount b.bump{animation:pop .35s}
+.mbar{height:16px}.mbar i{background:linear-gradient(90deg,#22c55e,#a3e635,#facc15);box-shadow:0 0 10px #a3e635}
+.mtimer{background:radial-gradient(circle at 35% 30%,#fff,#eef5ff);box-shadow:0 10px 28px rgba(79,70,229,.3),inset 0 -6px 0 rgba(79,70,229,.08)}
+.tr1{stroke:url(#tg)}
+.mtimer b{background:linear-gradient(180deg,#4338ca,#1f7fe0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mtimer.hot b{background:none;color:#e8423b}
+.mtimer.hot{box-shadow:0 0 0 8px rgba(232,66,59,.18),0 10px 28px rgba(232,66,59,.35)}
+#mStart{background:linear-gradient(180deg,#ff6b5e,#e8423b);border-radius:20px}
+.mbtn{border-radius:18px}
+.mcardn{background:linear-gradient(135deg,#fff,#f6f0ff);border:3px solid #a78bfa;box-shadow:0 8px 24px rgba(124,58,237,.25)}
+.mcardn .mav{background:linear-gradient(135deg,#fde68a,#fca5a5);box-shadow:inset 0 -4px 0 rgba(0,0,0,.08)}
+.mview .mw{background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(246,249,255,.94));border:3px solid #fff;box-shadow:0 6px 0 #c7d4ec,0 14px 24px rgba(31,79,138,.12);border-radius:24px;letter-spacing:.5px}
+.mview .mw i{width:38px;height:38px;min-width:38px;font-size:16px;background:linear-gradient(135deg,var(--nc),color-mix(in srgb,var(--nc) 60%,#000));box-shadow:0 3px 0 rgba(0,0,0,.15);left:14px}
+.mview .mw.next{border-color:#facc15;box-shadow:0 6px 0 #eab308,0 0 0 6px rgba(250,204,21,.35),0 14px 24px rgba(234,179,8,.3);animation:nextp 1.4s ease-in-out infinite}
+@keyframes nextp{50%{box-shadow:0 6px 0 #eab308,0 0 0 12px rgba(250,204,21,.15),0 14px 24px rgba(234,179,8,.3)}}
+.mview .mw.on{background:linear-gradient(180deg,#34d399,#16a34a);border-color:#bbf7d0;box-shadow:0 6px 0 #15803d,0 14px 24px rgba(22,163,74,.3);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.15)}
+.mview .mw.on::after{content:'✓';position:absolute;right:12px;top:8px;width:30px;height:30px;border-radius:50%;background:#fff;color:#16a34a;display:grid;place-items:center;font-size:18px}
+.mview .mw.on i{background:#fff;color:#16a34a}
+.mview .mw i{display:none}.mview .mw{padding:6px 12px}
+.plus1{position:absolute;z-index:5;font-weight:900;font-size:40px;color:#16a34a;-webkit-text-stroke:3px #fff;paint-order:stroke fill;pointer-events:none;animation:plus 0.9s ease-out forwards}
+@keyframes plus{to{transform:translateY(-70px) scale(1.3);opacity:0}}
+.spark{position:absolute;width:10px;height:10px;border-radius:50%;pointer-events:none;z-index:5;animation:spk .7s ease-out forwards}
+@keyframes spk{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.mbub{position:absolute;right:7%;bottom:clamp(250px,32vh,360px);background:#fff;border:3px solid #60a5fa;border-radius:22px;padding:10px 18px;font-weight:900;font-size:24px;color:#1d4ed8;box-shadow:0 8px 20px rgba(29,78,216,.2);transform:scale(0);transform-origin:bottom right;transition:transform .35s cubic-bezier(.3,1.6,.5,1);z-index:4}
+.mbub::after{content:'';position:absolute;right:30px;bottom:-14px;border:12px solid transparent;border-top-color:#60a5fa;border-bottom:0}
+.mbub.show{transform:scale(1)}
+.mhint{background:rgba(255,255,255,.75);backdrop-filter:blur(6px)}
 </style>
 <div class="cheer" id="cheer"><div class="ct" id="cheerT"></div></div>
 <canvas id="cf"></canvas>
@@ -1350,13 +1400,17 @@ const msave=()=>{try{localStorage.setItem(MK,JSON.stringify(M.res))}catch(e){}};
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const RC=2*Math.PI*52;$('mRing').style.strokeDasharray=RC;
 function mDraw(){
- const a=M.page*PER;
- $('mGrid').innerHTML=MW.slice(a,a+PER).map((w,j)=>{const i=a+j;return `<button class="mw${M.read.has(i)?' on':''}" data-i="${i}" style="--nc:${NCOL[Math.floor(j/5)]}"><i>${i+1}</i>${w}</button>`}).join('');
- $('mPages').innerHTML=[0,1,2,3].map(p=>{const full=[...Array(PER)].every((_,j)=>M.read.has(p*PER+j));return `<button class="mpg${p===M.page?' on':''}${full?' full':''}" data-p="${p}">${p*PER+1}–${p*PER+PER}</button>`}).join('');
- const n=M.read.size;$('mNum').textContent=n;$('mBar').style.width=n+'%';
+ const g=$('mGrid');
+ if(!g.children.length)g.innerHTML=MW.map((w,i)=>`<button class="mw" data-i="${i}" style="--nc:${NCOL[Math.floor(i/5)%5]}"><i>${i+1}</i>${w}</button>`).join('');
+ let f=0;while(f<100&&M.read.has(f))f++;
+ [...g.children].forEach((b,i)=>{b.classList.toggle('on',M.read.has(i));b.classList.toggle('next',M.run&&i===f)});const row=Math.min(Math.floor(f/5),19);
+ const v=$('mView'),gap=parseFloat(getComputedStyle(g).rowGap)||12,rh=Math.max(40,(v.clientHeight-4*gap)/5);
+ g.style.setProperty('--rh',rh+'px');g.style.transform=`translateY(${-row*(rh+gap)}px)`;
+ const n=M.read.size;$('mNum').textContent=n;$('mBar').style.width=n+'%';$('mVBar').style.height=n+'%';
  const m=Math.max(0,M.t);$('mTime').textContent=`0${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
  $('mRing').style.strokeDashoffset=RC*(1-m/60);$('mTimer').classList.toggle('hot',M.run&&m<=10);
  $('minute').classList.toggle('run',M.run);$('mStart').textContent=M.run?'⏸ Тоқтату':'▶ Бастау';
+ $('mNameShow').textContent=$('mName').value.trim();
 }
 function mStart(){
  if(M.run){mStop(true);return}
@@ -1379,10 +1433,15 @@ function mTable(){
 }
 $('mGrid').onclick=e=>{const b=e.target.closest('.mw');if(!b)return;
  if(!M.run){shakeEl($('mStart'));return}
- const i=+b.dataset.i;if(M.read.has(i))M.read.delete(i);else{M.read.add(i);tone(1046+((i%5)*80),0,.12,'triangle',.1)}
- const a=M.page*PER;if(M.page<3&&[...Array(PER)].every((_,j)=>M.read.has(a+j))){mDraw();setTimeout(()=>{M.page++;mDraw()},350)}else mDraw()};
+ const i=+b.dataset.i;if(M.read.has(i))M.read.delete(i);else{M.read.add(i);tone(1046+((i%5)*80),0,.12,'triangle',.1);mFx(b);
+  const n=M.read.size;$('mNum').parentElement.classList.remove('bump');void $('mNum').offsetWidth;$('mNum').parentElement.classList.add('bump');
+  if(n%10===0){const bb=$('mBub');bb.textContent=['Жарайсың! 🌟','Керемет! 🚀','Тамаша! ⭐','Алға! 💪','Мықты! 🏆'][(n/10-1)%5];bb.classList.add('show');clearTimeout(bb._t);bb._t=setTimeout(()=>bb.classList.remove('show'),1500)}}
+ mDraw()};
+function mFx(b){const R=$('minute').getBoundingClientRect(),r=b.getBoundingClientRect(),x=r.left-R.left+r.width/2,y=r.top-R.top+r.height/2;
+ const p=document.createElement('div');p.className='plus1';p.textContent='+1';p.style.left=x-20+'px';p.style.top=y-40+'px';$('minute').append(p);setTimeout(()=>p.remove(),900);
+ for(let k=0;k<10;k++){const s=document.createElement('i');s.className='spark';const a=k/10*6.28;s.style.cssText=`left:${x}px;top:${y}px;background:${['#facc15','#22c55e','#f472b6','#60a5fa'][k%4]};--dx:${Math.cos(a)*70}px;--dy:${Math.sin(a)*70}px`;$('minute').append(s);setTimeout(()=>s.remove(),700)}}
 const shakeEl=el=>{el.classList.remove('bad-shake');void el.offsetWidth;el.classList.add('bad-shake')};
-$('mPages').onclick=e=>{const b=e.target.closest('.mpg');if(b){M.page=+b.dataset.p;mDraw()}};
+new ResizeObserver(()=>{if(!$('minute').hidden)mDraw()}).observe($('mView'));
 $('mStart').onclick=mStart;
 $('mReset').onclick=()=>{clearInterval(M.iv);M.run=false;M.read=new Set();M.page=0;M.t=60;mDraw()};
 $('mAgain').onclick=()=>{$('mRes').hidden=true;$('mName').value='';M.read=new Set();M.page=0;M.t=60;mDraw();$('mName').focus()};
