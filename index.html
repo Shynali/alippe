@@ -1413,7 +1413,7 @@ function mDraw(){
  $('mNameShow').textContent=$('mName').value.trim();
 }
 function mScroll(){$('mGrid').style.transform=`translateY(${-(M.off||0)*(M.step||0)}px)`}
-function mLoop(){if(!M.run)return;let f=0;while(f<100&&M.read.has(f))f++;const tg=Math.min(15,(performance.now()-M.t0)/5000,Math.floor(f/5));M.off=(M.off||0)+(tg-(M.off||0))*.08;mScroll();M.raf=requestAnimationFrame(mLoop)}
+function mLoop(){if(!M.run)return;const t=Math.min(60,(performance.now()-M.t0)/1000),v0=1/6,v1=1/2.5;M.off=Math.min(15,v0*t+(v1-v0)*t*t/120);mScroll();M.raf=requestAnimationFrame(mLoop)}
 function mStart(){
  if(M.run){mStop(true);return}
  if(!$('mName').value.trim())$('mName').value=`${M.res.length+1}-оқушы`;
