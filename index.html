@@ -138,7 +138,15 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
  </svg>
  </div>
 </section>
-<section class="minute" id="minute" hidden aria-label="Минутқа оқу">
+<section class="minute reg" id="minute" hidden aria-label="Минутқа оқу">
+ <div class="mreg" id="mReg"><div class="mregc">
+  <div class="mregi">⏱</div><h2>Минутқа оқу</h2>
+  <label for="mRegName">Оқушының аты-жөні</label>
+  <input id="mRegName" maxlength="24" placeholder="Мысалы: Айгүл" autocomplete="off">
+  <div class="mregerr" id="mRegErr">Атыңды жаз ✍️</div>
+  <button class="mbtn go" id="mRegGo">▶ Бастау</button>
+  <button class="mbtn small" id="mRegList">📋 Сынып нәтижелері</button>
+ </div></div>
  <div class="mtop">
   <div class="mwho"><div class="mcardn" id="mCardN"><span class="mav">👦</span><span><small>Оқып жатыр</small><b id="mNameShow"></b></span></div><label for="mName">Оқушының аты-жөні</label><div class="mrowb"><input id="mName" maxlength="24" placeholder="Мысалы: Айгүл" autocomplete="off"><button class="mbtn go" id="mStart">▶ Бастау</button><button class="mbtn" id="mReset" title="Қайта">↺</button></div></div>
   <div class="mtimer" id="mTimer"><svg viewBox="0 0 120 120"><defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs><circle cx="60" cy="60" r="52" class="tr0"/><circle cx="60" cy="60" r="52" class="tr1" id="mRing"/></svg><b id="mTime">01:00</b></div>
@@ -800,6 +808,22 @@ body.fit .minute{flex:1;min-height:0}
  .mview{flex:none;height:62vh;margin:0}
  .mview .mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* v18: тіркелу беті */
+.minute.reg>:not(.mreg){display:none!important}
+.mreg{display:none}
+.minute.reg .mreg{display:grid;place-items:center;flex:1;min-height:0;padding:16px}
+.mregc{width:min(640px,92%);background:rgba(255,255,255,.96);border:4px solid #fff;border-radius:32px;box-shadow:0 18px 50px rgba(31,79,138,.25);padding:clamp(20px,4vh,44px) clamp(20px,4vw,48px);display:flex;flex-direction:column;align-items:stretch;gap:clamp(10px,1.8vh,18px);text-align:center}
+.mregi{font-size:clamp(44px,8vh,80px);line-height:1}
+.mregc h2{margin:0;font:900 clamp(30px,5vh,52px) Nunito,sans-serif;color:#4b2aa8}
+.mregc label{font-weight:900;color:#5a4a7a;font-size:clamp(18px,2.6vh,26px)}
+#mRegName{height:clamp(60px,9vh,84px);border:4px solid #c9b6ff;border-radius:20px;font:900 clamp(26px,4.4vh,42px) Nunito,sans-serif;text-align:center;color:#2b2117;outline:none;padding:0 16px;width:100%;box-sizing:border-box}
+#mRegName:focus{border-color:#8b5cf6;box-shadow:0 0 0 6px rgba(139,92,246,.18)}
+#mRegName.bad{border-color:#e8423b;box-shadow:0 0 0 6px rgba(232,66,59,.18)}
+.mregerr{visibility:hidden;color:#e8423b;font-weight:900;font-size:clamp(16px,2.4vh,22px);margin-top:-6px}
+.mregerr.show{visibility:visible}
+#mRegGo{min-height:clamp(62px,9vh,86px);font-size:clamp(26px,4.2vh,40px);border-radius:22px;background:linear-gradient(180deg,#ff6b5e,#e8423b);color:#fff;box-shadow:0 6px 0 #a52a25}
+#mRegList{align-self:center;min-height:44px;font-size:17px}
 </style>
 <div class="cheer" id="cheer"><div class="ct" id="cheerT"></div></div>
 <canvas id="cf"></canvas>
@@ -1494,8 +1518,13 @@ function mFx(b){const R=$('minute').getBoundingClientRect(),r=b.getBoundingClien
 const shakeEl=el=>{el.classList.remove('bad-shake');void el.offsetWidth;el.classList.add('bad-shake')};
 new ResizeObserver(()=>{if(!$('minute').hidden)mDraw()}).observe($('mView'));
 $('mStart').onclick=mStart;
-$('mReset').onclick=()=>{clearInterval(M.iv);cancelAnimationFrame(M.raf);M.run=false;M.read=new Set();M.page=0;M.t=60;M.off=0;mShuf();mDraw()};
-$('mAgain').onclick=()=>{$('mRes').hidden=true;$('mName').value='';M.read=new Set();M.page=0;M.t=60;M.off=0;mDraw();$('mName').focus()};
+$('mReset').onclick=()=>{clearInterval(M.iv);cancelAnimationFrame(M.raf);M.run=false;M.read=new Set();M.page=0;M.t=60;M.off=0;mShuf();mDraw();mRegShow()};
+$('mAgain').onclick=()=>{$('mRes').hidden=true;$('mName').value='';M.read=new Set();M.page=0;M.t=60;M.off=0;mDraw();mRegShow()};
+function mRegShow(){$('minute').classList.add('reg');$('mRegName').value='';$('mRegName').classList.remove('bad');$('mRegErr').classList.remove('show');setTimeout(()=>$('mRegName').focus(),50)}
+function mRegGo(){const n=$('mRegName').value.trim();if(!n){$('mRegName').classList.add('bad');$('mRegErr').classList.add('show');shakeEl($('mRegName'));$('mRegName').focus();return}
+ $('mName').value=n;$('minute').classList.remove('reg');if(M.run)return;mStart()}
+$('mRegGo').onclick=mRegGo;$('mRegName').onkeydown=e=>{if(e.key==='Enter')mRegGo()};$('mRegName').oninput=()=>{$('mRegName').classList.remove('bad');$('mRegErr').classList.remove('show')};
+$('mRegList').onclick=mTable;
 $('mShowList').onclick=()=>{$('mRes').hidden=true;mTable()};
 $('mListBtn').onclick=mTable;
 $('mClose').onclick=()=>$('mList').hidden=true;
