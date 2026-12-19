@@ -768,6 +768,38 @@ body.fit .minute{flex:1;min-height:0}
 .mview .mw.on::after,.mview .mw::after{content:none}
 .mview .mw:active{transform:none}
 .minute .mside{display:none}
+
+/* v16: жіңішке жоғарғы жол */
+.minute .mtop{display:flex;align-items:center;gap:clamp(10px,1.4vw,22px);margin:0 4%;padding:8px 18px;border-radius:22px}
+.minute .mwho{flex:1;min-width:0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.minute .mwho label{display:none}
+.minute .mwho .mrowb,.minute.run .mwho .mrowb{margin:0;display:flex;gap:8px;align-items:center}
+.minute #mName{height:50px;font-size:20px;min-width:0;width:clamp(160px,20vw,300px)}
+.minute .mbtn{min-height:48px;padding:6px 18px;font-size:19px}
+.minute #mStart{font-size:20px;padding:6px 22px}
+.minute .mcardn{padding:4px 16px 4px 6px;gap:10px;border-width:2px;border-radius:16px;min-width:0}
+.minute .mcardn .mav{width:clamp(40px,5.6vh,54px);height:clamp(40px,5.6vh,54px);font-size:clamp(24px,3.4vh,32px)}
+.minute .mcardn small{font-size:13px}
+.minute .mcardn b{font-size:clamp(22px,3.6vh,36px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:28vw}
+.minute .mtimer{width:clamp(72px,10.5vh,108px);flex:none}
+.minute .mtimer b{font-size:clamp(15px,2.2vh,24px)}
+.minute .mcount{display:flex;align-items:center;gap:14px;padding:6px 14px;border-radius:16px;border-width:2px}
+.minute .mcount span{font-size:15px;max-width:80px;line-height:1.1}
+.minute .mcount b{font-size:clamp(28px,4.6vh,48px);white-space:nowrap}
+.minute .mcount .mbar{display:none}
+.minute .mcount .mbtn.small{min-height:40px;font-size:15px;padding:4px 12px}
+.minute .mtimer.hot{box-shadow:0 0 0 5px rgba(232,66,59,.2)}
+.mview{-webkit-mask-image:none;mask-image:none}
+.mview .mw,.mview .mw:hover,.mview .mw.on,.mview .mw.next{font-size:clamp(22px,calc(var(--rh,100px)*.5),72px)}
+@media(max-width:899px){
+ .minute .mtop{flex-wrap:wrap;margin:0;padding:8px}
+ .minute .mwho{flex-basis:100%}
+ .minute .mcardn b{max-width:60vw}
+ .minute .mcount span{display:none}
+ .minute .mcount{flex:1;justify-content:space-between}.minute .mcount b{font-size:28px}
+ .mview{flex:none;height:62vh;margin:0}
+ .mview .mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style>
 <div class="cheer" id="cheer"><div class="ct" id="cheerT"></div></div>
 <canvas id="cf"></canvas>
@@ -1422,7 +1454,7 @@ function mDraw(){
  if(!g.children.length)g.innerHTML=MW.map((w,i)=>`<button class="mw" data-i="${i}" style="--nc:${NCOL[Math.floor(i/5)%5]}"><i>${i+1}</i>${w}</button>`).join('');
  let f=0;while(f<100&&M.read.has(f))f++;
  [...g.children].forEach((b,i)=>{b.classList.toggle('on',M.read.has(i));b.classList.toggle('next',M.run&&i===f)});
- const v=$('mView'),gap=parseFloat(getComputedStyle(g).rowGap)||12,rh=Math.max(50,(v.clientHeight-3*gap)/4);
+ const v=$('mView'),gap=parseFloat(getComputedStyle(g).rowGap)||12,rh=Math.max(50,(v.clientHeight-4*gap)/5);
  g.style.setProperty('--rh',rh+'px');M.step=rh+gap;mScroll();
  const n=M.read.size;$('mNum').textContent=n;$('mBar').style.width=n+'%';$('mVBar').style.height=n+'%';
  const m=Math.max(0,M.t);$('mTime').textContent=`0${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
@@ -1431,7 +1463,7 @@ function mDraw(){
  $('mNameShow').textContent=$('mName').value.trim();
 }
 function mScroll(){$('mGrid').style.transform=`translateY(${-(M.off||0)*(M.step||0)}px)`}
-function mLoop(){if(!M.run)return;const t=Math.min(60,(performance.now()-M.t0)/1000),v0=1/6,v1=1/2.5;M.off=Math.min(21,v0*t+(v1-v0)*t*t/120);mScroll();M.raf=requestAnimationFrame(mLoop)}
+function mLoop(){if(!M.run)return;const t=Math.min(60,(performance.now()-M.t0)/1000),v0=1/10,v1=1/5;M.off=Math.min(21,v0*t+(v1-v0)*t*t/120);mScroll();M.raf=requestAnimationFrame(mLoop)}
 function mStart(){
  if(M.run){mStop(true);return}
  if(!$('mName').value.trim())$('mName').value=`${M.res.length+1}-оқушы`;
