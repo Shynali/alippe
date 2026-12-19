@@ -704,7 +704,7 @@ body.fit .minute{flex:1;min-height:0}
 </style>
 <style>
 .mview{flex:1;min-height:0;overflow:hidden;margin:0 15%;position:relative;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
-.mview .mgrid{padding:6px 4px 0;grid-template-rows:none;grid-auto-rows:var(--rh,90px);transition:transform .7s cubic-bezier(.3,1.2,.5,1)}
+.mview .mgrid{padding:6px 4px 0;grid-template-rows:none;grid-auto-rows:var(--rh,90px);will-change:transform}
 .mview .mw{font-size:clamp(22px,4.2vh,44px)}
 .mside{position:absolute;right:calc(15% - 34px);top:clamp(150px,22vh,230px);bottom:30px;width:14px}
 .mvbar{height:100%;border-radius:99px;background:#ffffffb0;overflow:hidden;display:flex;align-items:flex-end}
@@ -1403,19 +1403,21 @@ function mDraw(){
  const g=$('mGrid');
  if(!g.children.length)g.innerHTML=MW.map((w,i)=>`<button class="mw" data-i="${i}" style="--nc:${NCOL[Math.floor(i/5)%5]}"><i>${i+1}</i>${w}</button>`).join('');
  let f=0;while(f<100&&M.read.has(f))f++;
- [...g.children].forEach((b,i)=>{b.classList.toggle('on',M.read.has(i));b.classList.toggle('next',M.run&&i===f)});const row=Math.min(Math.floor(f/5),19);
+ [...g.children].forEach((b,i)=>{b.classList.toggle('on',M.read.has(i));b.classList.toggle('next',M.run&&i===f)});
  const v=$('mView'),gap=parseFloat(getComputedStyle(g).rowGap)||12,rh=Math.max(40,(v.clientHeight-4*gap)/5);
- g.style.setProperty('--rh',rh+'px');g.style.transform=`translateY(${-row*(rh+gap)}px)`;
+ g.style.setProperty('--rh',rh+'px');M.step=rh+gap;mScroll();
  const n=M.read.size;$('mNum').textContent=n;$('mBar').style.width=n+'%';$('mVBar').style.height=n+'%';
  const m=Math.max(0,M.t);$('mTime').textContent=`0${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
  $('mRing').style.strokeDashoffset=RC*(1-m/60);$('mTimer').classList.toggle('hot',M.run&&m<=10);
  $('minute').classList.toggle('run',M.run);$('mStart').textContent=M.run?'⏸ Тоқтату':'▶ Бастау';
  $('mNameShow').textContent=$('mName').value.trim();
 }
+function mScroll(){$('mGrid').style.transform=`translateY(${-(M.off||0)*(M.step||0)}px)`}
+function mLoop(){if(!M.run)return;let f=0;while(f<100&&M.read.has(f))f++;const tg=Math.min(15,(performance.now()-M.t0)/5000,Math.floor(f/5));M.off=(M.off||0)+(tg-(M.off||0))*.08;mScroll();M.raf=requestAnimationFrame(mLoop)}
 function mStart(){
  if(M.run){mStop(true);return}
  if(!$('mName').value.trim())$('mName').value=`${M.res.length+1}-оқушы`;
- M.read=new Set();M.page=0;M.t=60;M.run=true;snd.ok();mDraw();
+ M.read=new Set();M.page=0;M.t=60;M.off=0;M.run=true;snd.ok();mDraw();M.t0=performance.now();cancelAnimationFrame(M.raf);M.raf=requestAnimationFrame(mLoop);
  clearInterval(M.iv);M.iv=setInterval(()=>{M.t--;if(M.t<=10&&M.t>0)snd.tick();mDraw();if(M.t<=0)mStop(false)},1000);
 }
 function mStop(manual){
@@ -1443,8 +1445,8 @@ function mFx(b){const R=$('minute').getBoundingClientRect(),r=b.getBoundingClien
 const shakeEl=el=>{el.classList.remove('bad-shake');void el.offsetWidth;el.classList.add('bad-shake')};
 new ResizeObserver(()=>{if(!$('minute').hidden)mDraw()}).observe($('mView'));
 $('mStart').onclick=mStart;
-$('mReset').onclick=()=>{clearInterval(M.iv);M.run=false;M.read=new Set();M.page=0;M.t=60;mDraw()};
-$('mAgain').onclick=()=>{$('mRes').hidden=true;$('mName').value='';M.read=new Set();M.page=0;M.t=60;mDraw();$('mName').focus()};
+$('mReset').onclick=()=>{clearInterval(M.iv);cancelAnimationFrame(M.raf);M.run=false;M.read=new Set();M.page=0;M.t=60;M.off=0;mDraw()};
+$('mAgain').onclick=()=>{$('mRes').hidden=true;$('mName').value='';M.read=new Set();M.page=0;M.t=60;M.off=0;mDraw();$('mName').focus()};
 $('mShowList').onclick=()=>{$('mRes').hidden=true;mTable()};
 $('mListBtn').onclick=mTable;
 $('mClose').onclick=()=>$('mList').hidden=true;
