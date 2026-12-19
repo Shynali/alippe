@@ -750,6 +750,24 @@ body.fit .minute{flex:1;min-height:0}
 .mbub::after{content:'';position:absolute;right:30px;bottom:-14px;border:12px solid transparent;border-top-color:#60a5fa;border-bottom:0}
 .mbub.show{transform:scale(1)}
 .mhint{background:rgba(255,255,255,.75);backdrop-filter:blur(6px)}
+
+/* v15: ірі, тегіс шаршылар */
+.minute .mtop{margin:0 3%;padding:16px 30px}
+.minute .mtimer{width:clamp(130px,19vh,200px)}
+.minute .mtimer b{font-size:clamp(30px,4.6vh,50px)}
+.minute .mcount span{font-size:clamp(16px,2.2vh,22px)}
+.minute .mcount b{font-size:clamp(40px,6.6vh,72px)}
+.minute .mcardn .mav{width:clamp(60px,8vh,84px);height:clamp(60px,8vh,84px);font-size:clamp(34px,4.6vh,48px)}
+.minute .mcardn small{font-size:clamp(15px,2vh,20px)}
+.minute .mcardn b{font-size:clamp(32px,5.4vh,58px)}
+.mview{margin:0 4%}
+.mview .mgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.8vh,20px)}
+.mview .mw,.mview .mw:hover,.mview .mw.on,.mview .mw.next{background:#fff;border:4px solid #d6dfee;border-radius:14px;box-shadow:none;transform:none;animation:none;transition:background-color .15s,border-color .15s,color .15s;text-shadow:none;color:#2b2117;font-size:clamp(34px,6.6vh,72px);letter-spacing:.5px}
+.mview .mw.next{border-color:#facc15}
+.mview .mw.on{background:#22c55e;border-color:#16a34a;color:#fff}
+.mview .mw.on::after,.mview .mw::after{content:none}
+.mview .mw:active{transform:none}
+.minute .mside{display:none}
 </style>
 <div class="cheer" id="cheer"><div class="ct" id="cheerT"></div></div>
 <canvas id="cf"></canvas>
@@ -1404,7 +1422,7 @@ function mDraw(){
  if(!g.children.length)g.innerHTML=MW.map((w,i)=>`<button class="mw" data-i="${i}" style="--nc:${NCOL[Math.floor(i/5)%5]}"><i>${i+1}</i>${w}</button>`).join('');
  let f=0;while(f<100&&M.read.has(f))f++;
  [...g.children].forEach((b,i)=>{b.classList.toggle('on',M.read.has(i));b.classList.toggle('next',M.run&&i===f)});
- const v=$('mView'),gap=parseFloat(getComputedStyle(g).rowGap)||12,rh=Math.max(40,(v.clientHeight-4*gap)/5);
+ const v=$('mView'),gap=parseFloat(getComputedStyle(g).rowGap)||12,rh=Math.max(50,(v.clientHeight-3*gap)/4);
  g.style.setProperty('--rh',rh+'px');M.step=rh+gap;mScroll();
  const n=M.read.size;$('mNum').textContent=n;$('mBar').style.width=n+'%';$('mVBar').style.height=n+'%';
  const m=Math.max(0,M.t);$('mTime').textContent=`0${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
@@ -1413,7 +1431,7 @@ function mDraw(){
  $('mNameShow').textContent=$('mName').value.trim();
 }
 function mScroll(){$('mGrid').style.transform=`translateY(${-(M.off||0)*(M.step||0)}px)`}
-function mLoop(){if(!M.run)return;const t=Math.min(60,(performance.now()-M.t0)/1000),v0=1/6,v1=1/2.5;M.off=Math.min(15,v0*t+(v1-v0)*t*t/120);mScroll();M.raf=requestAnimationFrame(mLoop)}
+function mLoop(){if(!M.run)return;const t=Math.min(60,(performance.now()-M.t0)/1000),v0=1/6,v1=1/2.5;M.off=Math.min(21,v0*t+(v1-v0)*t*t/120);mScroll();M.raf=requestAnimationFrame(mLoop)}
 function mStart(){
  if(M.run){mStop(true);return}
  if(!$('mName').value.trim())$('mName').value=`${M.res.length+1}-оқушы`;
@@ -1435,9 +1453,7 @@ function mTable(){
 }
 $('mGrid').onclick=e=>{const b=e.target.closest('.mw');if(!b)return;
  if(!M.run){shakeEl($('mStart'));return}
- const i=+b.dataset.i;if(M.read.has(i))M.read.delete(i);else{M.read.add(i);tone(1046+((i%5)*80),0,.12,'triangle',.1);mFx(b);
-  const n=M.read.size;$('mNum').parentElement.classList.remove('bump');void $('mNum').offsetWidth;$('mNum').parentElement.classList.add('bump');
-  if(n%10===0){const bb=$('mBub');bb.textContent=['Жарайсың! 🌟','Керемет! 🚀','Тамаша! ⭐','Алға! 💪','Мықты! 🏆'][(n/10-1)%5];bb.classList.add('show');clearTimeout(bb._t);bb._t=setTimeout(()=>bb.classList.remove('show'),1500)}}
+ const i=+b.dataset.i;if(M.read.has(i))M.read.delete(i);else M.read.add(i);
  mDraw()};
 function mFx(b){const R=$('minute').getBoundingClientRect(),r=b.getBoundingClientRect(),x=r.left-R.left+r.width/2,y=r.top-R.top+r.height/2;
  const p=document.createElement('div');p.className='plus1';p.textContent='+1';p.style.left=x-20+'px';p.style.top=y-40+'px';$('minute').append(p);setTimeout(()=>p.remove(),900);
